@@ -1,0 +1,1484 @@
+HỌC VỀ SQL SERVER
+
+SQL(Structured Query Language): Ngôn ngữ truy vấn có cấu trúc
+
+Bài 1: Tổng quan về lệnh select
+
++) Cú pháp:    select ..... from .....     #trong bảng nghĩa là select một item nhỏ from cả toàn bộ bảng
+
+Ví dụ:  select khachhangID from khachhang
+
+- Có thể select nhiều item from toàn bộ bảng
+
+Ví dụ: select khachhangID, hovaten, diachi from khachhang
+
+
+
++) Chọn tất cả các Items trong bảng: dùng kí hiệu  *
+
+Ví dụ: select * from khachhang  #nó sẽ chọn tất cả toàn bộ bảng
+- SQL cho phép có nhiều truy vấn hoặc lệnh thi hành cùng một lúc. Các câu lệnh cách nhau bởi dấu chấm phảy ;
+
+Ví dụ: select CustomerName from Customers;                                                      select CategoryName from Categories;
+
+
+
+LƯU Ý: Riêng SQLite không hỗ trợ dạng này.
+
+- Từ khóa SQL Không phân biệt chữ hoa chữ thường ví dụ: select, Select, SELECT.
+
+
+
++) Viết truy vấn nhiều dòng, loại bỏ khoảng trắng
+
+Ví dụ: select hovaten from khachhang
+
+#Có thể viết như thế này: select hovaten 
+
+                                          from khachhang
+
+
+
+BÀI 2: Distinct - Loại bỏ dòng trùng nhau
+
+- DISTINCT kết hợp với SELECT để lấy các dòng kết quả duy nhất, loại bỏ dòng kết quả khác giống nhau.
+
+- Trong tình huống nào đó mà bảng kết quả trả về có thể có các giá trị trùng nhau, bạn có thể muốn chỉ trả về các dòng khác nhau (loại bỏ trùng nhau) khi đó sẽ sử dụng đến DISTINCT.
+
++) Cú pháp: SELECT DISTINCT column_name1, column_name2 
+
+                    FROM table_name;
+
+Ví dụ: 
+
+SELECT hoten, quocgia from khachhang  #trong đây chắc chắn sẽ có tên quốc gia trùng nhau
+
+Lọc bằng cách: SELECT DISTINCT quocgia from khachhang
+
+
+
+- Count Distinct
+
+Bằng cách sử dụng từ khóa DISTINCT trong một hàm được gọi là COUNT, chúng ta có thể trả về số lượng các items khác nhau.
+
++) Cú pháp: SELECT COUNT(DISTINCT column_name) FROM table_name;
+
+
+
+BÀI 3: Limit - Giới hạn kết quả
+
+- Sử dụng LIMIT để giới hạn kết quả trả về, lấy một số dòng đầu tiên hoặc tập hợp nhỏ liên tục của kết quả trong SQL.
+
++) Cú pháp: 
+
+SELECT column list
+
+FROM table_name
+
+LIMIT <số-dòng-cần-lấy>
+
+Ví dụ: 
+
+SELECT * FROM khachhang LIMIT 3;
+
+
+
+- Với SQL Server, MS Access thì dùng khóa TOP:
+
+Ví dụ: SELECT TOP 3 * FROM khachhang
+
+- Với Oracle thì dùng ROWNUM trong mệnh đề WHERE:
+Ví dụ:
+SELECT * FROM khachhang WHERE ROWNUM <= 3
+
+
+
++) Limit với chỉ số offset:
+
+- Thay vì lấy số lượng dòng đầu tiên chỉ ra như trên, bạn có thể lấy một số lượng dòng tính từ dòng chỉ định.
+
+Ví dụ sau lấy 4 dòng, tính từ thứ tự thứ 3: 
+
+SELECT * FROM khachhang LIMIT 3,4;
+
+
+
+BÀI 4: Order By - Sắp xếp kết quả
+
+- Sử dụng mệnh đề ORDER BY để sắp xếp trong sql, sắp xếp kết quả trả về theo một hoặc nhiều cột với các tham số tăng dần ASC, giảm dần DESC.
+
+Ví dụ: SELECT * FROM khachhang
+
+ORDER BY hoten
+
+LIMIT 14, 9
+
+(Mặc định ORDER BY sắp xếp tăng dần (ASC giá trị nhỏ ở những dòng đầu lớn ở sau)
+
+
+
++)Order By - Sắp xếp theo nhiều cột
+
+- ORDER BY cho phép xếp theo nhiều cột. Các cột chỉ ra trong mệnh đề ORDER BY cách nhau bởi dấu phẩy, nó sẽ tiến hành sắp xếp lần lượt theo các cột được chỉ ra.
+Ví dụ:
+
+SELECT * FROM khachhangID
+
+ORDER BY quocgia, khachhangID
+
+LIMIT 12,10
+
+
+
++) Order By tăng dần ASC, giảm dần DESC:
+
+- Để chỉ rõ sắp xếp giảm dần trong sql, sắp xếp tăng dần trong sql thì mệnh đề ORDER BY kết hợp với từ khóa ASC và DESC
+
+Cú pháp 1: 
+
+ORDER BY tên-cột ASC,...   #Xếp tăng dần theo tên-cột, mặc định (asc trong sql không cần chỉ ra cũng được).
+
+Cú pháp 2: 
+
+ORDER BY tên-cột DESC,...   #Từ khóa desc trong sql để xếp giảm dần theo tên-cột.
+
+Ví dụ: 
+
+SELECT * FROM khachhang
+
+ORDER BY quocgia DESC, khachhangID ASC
+
+LIMIT 50,10
+
+
+
++) Order By lọc theo thứ tự bảng chữ cái (ASC/DESC)
+
+
+
++) Order By sử dụng cả ASC và DESC
+Ví dụ: 
+
+Select * from Customers
+
+ORDER BY Country ASC, CustomerName DESC;
+
+
+
+BÀI 5: Where - Lọc dữ liệu
+
+- Sử dụng mệnh đề WHERE để lọc các dữ liệu, tìm kiếm dữ liệu phù hợp với các toán tử Logic SQL cơ bản như BETWEEN.
+
++) Cú pháp: 
+
+SELECT column_list
+
+FROM table_name
+
+WHERE condition;
+
+Ví dụ: Lấy bản ghi có CustomerID bằng 10
+
+SELECT * FROM khachhang
+
+Where CustomerID = 10
+
+
+
++) Các toán tử Logic dùng với WHERE
+
+- Toán tử:  =
+
+                 !=
+
+                 >
+
+                 < 
+
+                >=
+
+                <=
+
+                BETWEEN AND   #Giá trị nằm trong 1 khoảng.
+
+Ví dụ: Lấy bản ghi có CustomerID khác 2 và giới hạn 3.
+
+SELECT * FROM khachhang
+
+WHERE CustomerID != 2
+
+LIMIT 3
+
+
+
++) Ví dụ về BETWEEN: Lấy các bản ghi có CustomerID trong khoảng từ 11 đến 13
+
+SELECT * FROM khachhang
+
+WHERE CustomerID BETWEEN 11 AND 13
+
+
+
++) Giá trị Text trong các mệnh đề SQL
+
+- Với các giá trị dạng text trong SQL cần bọc nó bởi cặp nháy đơn 'text'
+
+Ví dụ: lấy các bản ghi có Country bằng Việt Nam giới hạn 10
+
+SELECT * FROM khachhang
+
+WHERE COUNTRY = "Việt Nam"
+LIMIT 10
+
+
+
+BÀI 6: AND, OR, NOT, IN TRONG SQL
+
+- Sử dụng các toán tử logic như AND, OR, NOT, IN để xây dựng các điều kiện của mệnh đề WHERE trong SQL.
+
+AND: Nếu cả hai đều đúng
+
+OR: Một trong 2 là đúng
+
+NOT: Phủ định
+
+IN: Trả về đúng nếu giá trị số hạng có trong một danh sách biểu thức. Ví dụ Price IN (21.35, 9.2,100)
+
+
+
+Ví dụ AND: 
+
+SELECT * FROM sanpham
+
+WHERE gia <= 60000 AND gia >=50000
+
+Ví dụ AND khác: 
+
+SELECT * FROM khachhang
+
+WHERE quocgia ='Việt Nam' AND thanhpho='Nha Trang'
+
+
+
+Ví dụ về All Conditions Must Be True:
+
+Select * from Customers
+
+Where Country = "USA"
+
+AND City ="New Jersey"
+
+AND CustomerID > 50;
+
+
+
+Ví dụ OR: 
+
+SELECT * FROM khachhang
+
+WHERE Thanhpho = 'Bình Dương' OR Thanhpho = 'Hưng Yên'
+
+
+
+Ví dụ về At Least One Condition Must Be True:
+SELECT * FROM Customers
+
+Where City = "New York" OR CustomerName Like "G%" OR Country = "United States";
+
+
+
+Kết hợp AND và OR: Các điều kiện Logic có thể kết hợp nhiều toán tử Logic: AND OR NOT...
+
+Ví dụ: Lấy các bản ghi là các khách hàng đến từ Đức, ở thành phố Berlin hoặc Stuttgart.
+
+SELECT * FROM khachhang
+
+WHERE quocgia = 'Đức' AND (Thanhpho = 'Berlin' OR Thanhpho = 'Stuttgart')
+
+
+
+LƯU Ý: Trong quá trình kết hợp AND và OR có thể bỏ trong dấu ngoặc đơn giúp tăng độ chính xác cao hơn.
+
+
+
++) Toán tử IN
+
+Ví dụ: Lấy các khách hàng có địa chỉ ở Berlin hoặc London hoặc Madrid
+
+SELECT * FROM khachhang
+
+WHERE Thanhpho IN ('Berlin', 'London', Madrid')
+
+
++) Toán tử NOT
+
+Ví dụ: Chọn chỉ những khách hàng không đến từ Tây Ban Nha
+
+Select * from Customers
+
+Where NOT Country = "Spain";
+
+
+
+Ví dụ: Chọn những khách hàng không bắt đầu bằng chữ cái 'A':
+
+Select * from Customers
+
+Where CustomerName NOT LIKE 'A%';
+
+
+
+Ví dụ: Chọn những khách hàng có mã khách hàng ko nằm giữa 10 và 60:
+SELECT * FROM CUSTOMERS
+
+Where CustomerID NOT BETWEEN 10 AND 60;
+
+
+
+Ví dụ: lấy các khách hàng không phải ở Mỹ, Việt Nam, Canada
+
+SELECT * FROM KHACHHANG
+
+WHERE quocgia NOT IN ('Mỹ, 'Việt Nam', 'Canada');
+
+
+
+Ví dụ: Chọn những khách hàng với mã khách hàng không lớn hơn 50:
+
+SELECT * Customers
+
+Where NOT CustomerID > 50;
+
+
+
+Ví dụ: Chọn những khách hàng với mã khách hàng không nhỏ hơn 50:
+
+Select * from Customers
+
+WHERE NOT CustomerID < 50;
+
+
+
+BÀI 7: AS, CONCAT, TOÁN TỬ SỐ HỌC
+
++) Nối chuỗi với hàm CONCAT trong SQL:
+
+- Hàm CONCAT được sử dụng để nối các chuỗi, số thành một chuỗi mới, hàm này có trong MySQL, SQLServer,...
+
+- Cú pháp: CONCAT(string1, string2, ...., string_n)    #Các chuỗi con string1, string2 ... có thể là tên cột hoặc chuỗi giá trị trong dấu nháy đơn.
+
+Ví dụ: 
+
+SELECT CONCAT(TenLienLac ,' ,'  ,QuocGia) FROM Customers;
+
+
+
+- Riêng với SQLite việc thực hiện nối chuỗi như trên lại dùng toán tử | |, câu lệnh ví dụ trên viết cho SQLite sẽ là: 
+
+SELECT TenLienLac | | ' , ' | | QuocGia FROM khachhang
+
+
+
++) Từ khóa AS trong SQL
+
+Ví dụ: MySQL tùy biến kết quả biểu thức thành cột newcol
+
+Ví dụ MySQL tùy biến kết quả biểu thức thành cột newcol:
+
+SELECT CONCAT(Hoten , ' , ' ,Quocgia) AS newcol FROM khachhang;
+
+Ví dụ SQLite tùy biến kết quả biểu thức thành cột newcol:
+SELECT Hoten | | ' , ' | | Quocgia AS HotenQuocgia FROM khachhang;
+
++) Toán tử số học trong SQL: + - * / 
+
+Ví dụ: Giá các sản phẩm cộng thêm 5000 tạo ra cột giá mới Giamoi sử dụng toán tử +
+
+SELECT tensanpham, Gia AS Giacu, Gia + 5000 AS Giamoi
+
+
+
+BÀI 8: MỘT SỐ HÀM TRONG SQL
+
+
+
+
+
+UPPER - Chuyển chuỗi thành chữ HOA
+
+
+
+LOWER - Chuyển chuỗi thành chữ thường
+
+
+
+SQRT - Căn bậc 2 của một số(SQLite không hỗ trợ)
+
+
+
+AVG - Giá trị trung bình của cột
+
+
+
+SUM - Giá trị tổng của cột
+
+
+
+ABS - Giá trị tuyệt đối
+
+
+
+MIN/MAX - Giá trị nhỏ nhất, lớn nhất
+
+
+
+COUNT - Đếm số dòng
+
+
+
+Ví dụ(UPPER):
+SELECT upper(Hoten) AS name FROM khachhang
+
+Ví dụ(AVG):
+
+SELECT avg(Gia) AS GiaTB FROM SANPHAM
+
+Ví dụ(COUNT):
+
+SELECT count(SanphamID) AS Soluong FROM Sanpham
+
+Where Gia > 150000
+
+Ví dụ(MIN/MAX)
+
+SELECT min(Gia) AS Minprice FROM Sanpham
+
+SELECT max(Gia) AS Maxprice FROM Sanpham
+
+Ví dụ(SUM): 
+
+SELECT SUM(Soluong) FROM DonhangChiTiet
+
+
+
+Bài 9: TRUY VẤN LỒNG NHAU SUBQUERY(truy vấn con) TRONG SQL
+
+- Sử dụng SQL lồng nhau Subquery tạo ra các truy vấn phức tạp để lấy thông tin dữ liệu.
+
+- Một truy vấn lồng nhau là một truy vấn nằm trong một truy vấn khác. 
+
+Ví dụ: Lấy giá trị trung bình của sản phẩm
+
+SELECT avg(Gia) AS GiaTriTrungBinh FROM Sanpham
+
+- Tiếp theo bạn muốn lấy thông tin sản phẩm có giá lớn hơn giá trung bình này, nếu không có sử dụng truy vấn lồng nhau thì có thể viết:
+SELECT SanphamID, TenSanpham, Gia FROM Sanpham
+
+WHERE Gia > (SELECT avg(Gia) AS GiaTB FROM Sanpham)
+
+ORDER BY Gia
+
+
+
+Bài 10: TOÁN TỬ LIKE TRONG SQL
+
+- Sử dụng toán tử LIKE trong SQL để tạo ra biểu thức tìm kiếm theo một mẫu của mệnh đề WHERE.
+
+Ví dụ:
+
+SELECT * FROM khachhang
+
+WHERE HoTen LIKE "m%"    #m là những tên bắt đầu bằng chữ m.
+
+#Với pattern là mẫu tìm kiếm, các dòng có dữ liệu cột column_name phù hợp với mẫu trả về TRUE.
+
+#Mẫu pattern dùng các ký hiệu _ đại diện ký tự, ký hiệu % để đại diện cho có hoặc không một hay nhiều ký tự.
+
+Ví dụ khác: Tìm họ tên bắt đầu bằng ký tự t trong danh sách khách hàng ở bảng khachhang
+
+SELECT * FROM KHACHHANG
+
+WHERE HOTEN LIKE 't%'
+
+Ví dụ(Tìm các khách hàng mà tên không có chứa chữ thị ở bảng Khachhang)
+
+SELECT * FROM KHACHHANG
+
+WHERE HOTEN NOT LIKE '%Thị%'
+
+
+
+BÀI 11: TRUY VẤN NHIỀU BẢNG VỚI JOIN TRONG SQL
+
+- Cách truy vấn nhiều bản, sử các loại JOIN như LEFT JOIN, RIGHT JOIN, INNER JOIN, OUTER JOIN trong SQL để lấy dữ liệu kết hợp. Cú pháp lệnh JOIN lấy dữ liệu hai bảng, ba bảng.
+
++) Cú pháp cơ bản của JOIN:
+
+SELECT cột1, cột2, ... FROM bảng1
+
+JOIN bảng2 ON điều_kiện_khớp_nối
+
+
+
++) JOIN(Kiểu INNER)
+
+- Trả về các bản ghi có sự khớp nối giữa hai bảng.
+
+Cú pháp: SELECT cột1, cột2, ...
+
+FROM bảng1 INNER JOIN bảng2 ON điều_kiện_khớp_nối
+
++)JOIN(Kiểu LEFT)
+
+- Trả về tất cả bản ghi từ bản bên trái và các bản ghi phù hợp từ bảng bên phải. Nếu ko có bảng ghi phù hợp, sẽ trả về NULL.
+
+Cú pháp: SELECT cột1, cột2, ...
+
+ FROM bảng1 LEFT JOIN bảng2 ON điều_kiện_khớp_nối
+
++) JOIN(Kiểu RIGHT)
+
+- Ngược lại, Trả về tất cả các bản ghi từ bảng bên phải và các bản ghi phù hợp từ bảng bên trái.
+
+Cú pháp: SELECT cột1, cột2, ...
+
+FROM bảng1 RIGHT JOIN bảng2 ON điều_kiện_khớp_nối
+
++) JOIN(Kiểu FULL OUTER)
+
+- Kết hợp tất cả bản ghi từ cả hai bảng, nếu ko có bản ghi phù hợp thì trả về NULL.
+
+Cú pháp: SELECT cột1, cột2, ...
+
+FROM bảng1 FULL OUTER JOIN bảng2 ON điều_kiện_khớp_nối
+
+
+
+Ví dụ(Khớp nối hai bảng): 
+
+SELECT Donhang.DonhangID, khachhang.hoten, Donhang.Ngaydathang
+
+FROM Donhang, khachhang
+
+WHERE Donhang.khachhangID = khachhang.khachhangID
+
+
+
+Ví dụ(INNER JOIN)
+
+SELECT Donhang.DonhangID, khachhang.hoten, Donhang.Ngaydathang
+
+FROM Donhang INNER JOIN khachhang ON Donhang.khachhangID = khachhang.khachhangID
+
+
+
+Ví dụ(LEFT JOIN)
+SELECT khachhang.hoten, Donhang.DonhangID
+
+FROM khachhang LEFT JOIN Donhang ON khachhang.khachhangID = Donhang.khachhangID
+
+
+
+Ví dụ(RIGHT JOIN)
+SELECT Donhang.DonhangID, Nhanvien.Ten
+
+FROM Donhang RIGHT JOIN Nhanvien ON Donhang.DonhangID = Nhanvien.NhanvienID
+
+
+
+Ví dụ(FULL OUTER JOIN)
+
+SELECT khachhang.khachID, Donhang.DonhangID 
+
+FROM khachhang FULL OUTER JOIN Donhang ON khachhang.khachhangID = Donhang.khachhangID
+
+
+
++) Đặt tên cho bảng thì dùng từ khóa  "AS"
+
+SELECT s.ten AS Tensinhvien, d.Monhoc, d.Diem
+
+FROM Sinhvien AS s INNER JOIN Diem AS d ON s.SinhvienID = d.SinhvienID
+
+WHERE d.Monhoc = "Toán"
+
+
+
++) Lợi ích của JOIN:
+
+- Kết hợp dữ liệu: Cho phép lấy thông tin từ nhiều bảng cùng lúc.
+
+- Linh hoạt: Có thể dễ dàng điều chỉnh các điều kiện khớp nối để phù hợp với yêu cầu truy vấn.
+
+
+
+BÀI 12: KẾT HỢP DỮ LIỆU VỚI UNION TRONG SQL
+
+- Sử dụng UNION hoặc UNION ALL để kết hợp dữ liệu từ nhiều câu lệnh SELECT trong SQL.
+
+- Thực hiện nhiệm vụ này có toán tử UNION VÀ UNION ALL.
+
+
+
+
+
+UNION kết hợp lại nhưng loại bỏ trùng nhau.
+
+
+
+UNION ALL kết hợp lại nhưng không loại bỏ trùng nhau.
+
+- UNION dùng để kết hợp các kết quả của các câu SELECT lại với nhau. Các câu SELECT cần có số cột giống nhau, cột tương ứng theo thứ tự phải cùng kiểu dữ liệu.
+
+Ví dụ(UNION): 
+
+SELECT Thanhpho, 'Customers' as FromTable FROM khachhang UNION
+
+SELECT Thanhpho, 'Suppliers' as FromTable FROM Cungcap
+
+ORDER BY Thanhpho
+
+
+
+Ví dụ(UNION ALL)
+
+SELECT Thanhpho, 'Customers' as Fromtable FROM khachhang UNION ALL
+
+SELECT Thanhpho, 'Suppliers' as Fromtable FROM Cungcap
+
+ORDER BY thanhpho
+
+
+
+BÀI 13: INSERT INTO CHÈN DỮ LIỆU VÀO BẢNG SQL
+
+- INSERT INTO dùng để thêm(chèn) một hoặc nhiều dòng dữ liệu vào bảng.
+
+Cú pháp:
+INSERT INTO table_name (column1, column2, column3, ... ,columnN)
+
+VALUES (value1, value2, value3, ... ,valueN);
+
+Trong đó:
+
+
+
+
+
+column1, column2, column3 ... là tên cột cần thiết lập dữ liệu của bảng
+
+
+
+value1, value2, value3 ... là giá trị ứng với tên cột ở trên
+
+Ví dụ: insert dữ vào bảng trong sql
+
+INSERT INTO khachhang
+
+(Hoten, Tenlienlac, Diachi, Thanhpho, Mabuudien, Quocgia)
+
+VALUES
+
+('TinTinLab', 'Mr.TinTin', 'TPHCM', '70000', 'HCM', 'Vietnam');
+
+
+
+- Sau khi chạy lệnh trên, bạn có thể kiểm tra lại xem dữ liệu đã chắc chắn chèn vào chưa:  SELECT * FROM khachhang WHERE HoTen = 'TinTinLab'
+
+
+
++) Chèn nhiều dòng vào bảng
+
+- Thay vì phải thực hiện nhiều lần mệnh đề INSERT INTO chèn dữ liệu vào bảng sql, bạn có thể chèn nhiều dòng chỉ bằng một lần chạy INSERT INTO, cú pháp như sau:
+
+INSERT INTO table_name (column1, column2, column3, ..., columnN)
+
+VALUES
+
+(Avalue1, Avalue2, Avalue3,...AvalueN),
+
+(Bvalue1, Bvalue2, Bvalue3,...BvalueN),
+
+... ;
+
+=> Các dòng dữ liệu có cùng cấu trúc (thứ tự), mỗi dữ liệu dòng chèn vào nằm trong dấu () và chúng cách nhau bởi dấu ,
+
+Ví dụ: 
+
+Insert into Customers (CustomerName, ContactName, Address, City, PostalCode, Country)
+
+Values 
+
+("Tin Tin", "36 Madison Avenue", "Madison", "07940", "USA";
+
+("Tin Tín", "36 Madison Avenue", "Madison", "07940", "USA";
+
+("Tin Tưởng", "96/1 Tam Châu, Tam Phú", "Thủ Đức", "71300", "Việt Nam";
+
+
+
++) Chèn dòng mới mà chỉ cần gán dữ liệu cần thiết vào một số cột
+
+Ví dụ: 
+
+INSERT INTO khachhang (Hoten, TenLienLac)
+
+VALUES ('Nguyen Tin Tin', 'Mr.TinTin');
+
+- Sau khi chạy lệnh trên, truy vấn đến bảng Customers
+
+SELECT * FROM khachhang WHERE hoten = 'Nguyen Tin Tin'
+
+
+
+LƯU Ý: khi tạo ra cấu trúc bảng, cột nào được thiết lập không nhận giá trị mặc định, không chấp nhận null thì khi dùng INSERT INTO bắt buộc phải thiết lập giá trị cho cột này.
+
+
+
+BÀI 14: MỆNH ĐỀ UPDATE CẬP NHẬT DỮ LIỆU SQL
+
+- Với câu lệnh UPDATE chúng ta có thể cập nhật dữ liệu cho bảng(sửa đổi các dòng dữ liệu có sẵn).
+
+Cú pháp: 
+
+UPDATE table_name
+
+SET column1 = value1, column2 = value2 , ...
+
+WHERE condition;
+
+
+
+Ví dụ: bảng dữ liệu mẫu SQLite có bảng Customers với thông tin của dòng có CustomerID bằng 1 như sau:
+
+SELECT * FROM khachhang
+
+WHERE CustomerID = 1
+
+
+
+Ví dụ khác: dùng lệnh UPDATE để đổi HoTen thành 'Nguyễn Tin Tin Đỗ và Thanhpho thành 'Thủ Đức'
+
+UPDATE khachhang
+
+SET Hoten = 'Nguyễn Tin Tin Đỗ', Thanhpho = 'Thủ Đức'
+
+WHERE Quocgia = 'Việt Nam'
+
+
+
+- Sau khi chạy lệnh trên, kiểm tra lại bằng câu lệnh SELECT:
+
+SELECT * FROM khachhang WHERE Quocgia = 'Việt Nam'
+
+
+
++) Cập nhật nhiều dòng
+
+Ví dụ: 
+
+UPDATE khachhang
+
+SET Hoten = 'Nguyen Tin Tin'
+
+Where Mabuudien = 700000
+
+
+
+- Nếu chạy lệnh trên tất các các dòng có Mabuudien là 700000 sẽ được cập nhật HoTen là 'Nguyen Tin Tin'
+
+UPDATE khachhang SET Hoten = 'Nguyen Tin Tin'
+
+#Không có mệnh đề WHERE nên nếu chạy mã trên toàn bộ các dòng được cập nhật trường HoTen có giá trị là 'Nguyen Tin Tin'
+
+
+
+BÀI 15: MỆNH ĐỀ DELETE XÓA DỮ LIỆU TRONG SQL
+
+- Sử dụng câu lệnh DELETE FROM để xóa các dòng dữ liệu trong bảng SQL, delete trong SQL chỉ xóa các dòng dữ liệu.
+
+- Với câu lệnh delete from bạn có thể xóa đi các dòng trong một bảng dữ liệu.
+
+Cú pháp: 
+
+delete from table_name
+
+WHERE condition;
+
+LƯU Ý: Mệnh đề delete from xóa dữ liệu trong bảng SQL chứ không xóa cấu trúc bảng, khi đã xóa không thể khôi phục.
+
+
+
+
+
+table_name là tên bảng cần xóa dòng dữ liệu
+
+
+
+CONDITION là điều kiện xóa, dòng nào có dữ liệu thỏa mãn (trả về true) sẽ bị xóa.
+
+
+
+Ví dụ: xóa dòng có Hoten là 'Đỗ Nguyễn Tin Tin'
+
+delete from khachhang Where Hoten = 'Đỗ Nguyễn Tin Tin'
+
+
+
++) Xóa toàn bộ dữ liệu trong bảng SQL
+
+- Thiếu mệnh đề WHERE sẽ xóa toàn bộ dữ liệu của bảng(xóa dữ liệu, còn bảng vẫn tồn tại, nếu xóa bảng khỏi DB thực hiện lệnh drop table).
+
+Cú pháp:
+
+delete from table_name;
+
+hoặc
+
+delete * from table_name;
+
+
+
++) Xóa toàn bộ bảng hoàn toàn, dùng DROP TABLE:
+
+Cú pháp: 
+
+DROP TABLE table_name;
+
+
+
++) Mệnh đề DELETE TABLE trong MySQL
+
+- Trong MySQL lệnh DELETE TABLE còn có thêm một số mở rộng, xét một số trường hợp sau:
+
+
+
+
+
+Có thể chỉ định số dòng sẽ xóa bằng cách thêm mệnh đề LIMIT, trường hợp này cũng có thể thêm mệnh đề ORDER BY để xếp các dòng trước khi xóa.
+
+#Xóa number_row dòng đầu tiên
+
+delete from table_name [where condition] limit number_row;
+
+
+
+#Xóa number_row dòng có sắp xếp đầu tiên
+
+delete from table_name [where condition] order by col1, col2, ...
+
+limit number_row;
+
+
+
++) Mệnh đề DELETE TABLE trong SQL SERVER
+
+- Trong SQL Server bạn cũng có thể xóa một số dòng đầu tiên:
+#xóa number_row dòng đầu tiên
+
+delete top(number_row) from table_name [where condition];
+
+
+
+BÀI 16: TẠO BẢNG CREATE TABLE KIỂU DỮ LIỆU CỘT TRONG SQL
+
+- Mệnh đề CREATE TABLE trong SQL dùng để tạo ra bảng mới. Quy tắc cơ bản nó phải đưa ra định nghĩa tên các cột và kiểu dữ liệu của cột.
+
+Cú pháp:
+CREATE TABLE table_name
+
+(
+
+   column_name1 data_type1(size),
+
+   column_name2 data_type2(size),
+
+   column_name3 data_type3(size),
+
+   . . .
+
+   columnN data_typeN(size)
+
+)
+
+Trong đó:
+
+
+
+
+
+column_name là tên các cột muốn tạo trong bảng
+
+
+
+data_type tham số định nghĩa kiểu dữ liệu mà cột lưu trữ, ví dụ int lưu trữ số nguyên
+
+
+
+size chỉ ra chiều dài lớn nhất của dữ liệu nếu kiểu dữ liệu đó yêu cầu(cần tham khảo các kiểu dữ liệu tùy hệ quản trị CSDL).
+
+
+
+Ví dụ 1: Hãy tạo bảng có tên là Persons, bảng đó có các cột: PersonID dữ liệu số nguyên, LastName, FirstName, Address, City là text dài 255 ký tự.
+
+CREATE TABLE Persons
+
+(
+
+  PersonID int,
+
+  Lastname varchar(255),
+
+  Firstname varchar(255),
+
+  Address varchar(255),
+
+  City varchar(255)
+
+);
+
+#Trong câu lệnh trên bạn đã sử dụng int và varchar là kiểu dữ liệu cho cột.
+
+
+
++) Kiểu dữ liệu trong các hệ quản trị CSDL - SQL
+
+- Kiểu dữ liệu SQLITE:
+
+
+
+
+
+Cung cấp hệ thống kiểu động
+
+
+
+Ko bắt buộc chỉ định kiểu khi tạo cột cho bảng
+
+
+
+Kiểu của cột căn cứ vào kiểu giá trị lưu trữ vào cột
+
+
+
+SQLite phân tích và lưu trữ là Storage Class
+
+
+
+Storage class là cơ chế lưu dữ liệu của SQLite
+
+- Có 5 Storage Class:
+
+
+
+
+
+NULL - không có thông tin gì
+
+
+
+INTEGER - các số nguyên, có thể có 1,2,3,4,8 byte
+
+
+
+REAL - các số thực 8 byte
+
+
+
+TEXT - dữ liệu chuỗi
+
+
+
+BLOB - dữ liệu nhị phân
+
+https://xuanthulab.net/tao-bang-voi-create-table-kieu-du-lieu-cot-trong-sql.html
+
+
+
++) Khóa chính(Primary Key) trong SQL, Sử dụng Pk khi tạo bảng
+
+
+
+
+
+Một bảng chỉ có thể định nghĩa một cột là khóa chính
+
+
+
+Khóa chính giúp cho việc tìm kiếm, lọc dữ liệu
+
+
+
+Hai dòng dữ liệu khác nhau của bảng, thì khóa chính sẽ khác nhau
+
+- Để thiết lập khóa chính khi tạo bảng sử dụng thêm: PRIMARY KEY(tên-cột-làm-khóa-chính)
+
+
+
+Ví dụ: tạo bảng trên, sửa lại và thiết lập PersonID là khóa chính
+
+CREATE TABLE Persons
+
+( 
+
+   PersonID int,
+
+   Firstname varchar(255),
+
+   Lastname varchar(255),
+
+   Address varchar(255),
+
+   City varchar(255)
+
+   PRIMARY KEY(PersonID)
+
+);
+
+
+
+- Nếu muốn thiết lập cột PersonID không được gán NULL thì cho thêm NOT NULL, giá trị cột tự gán tăng dần thì thêm AUTO-INCREMENT
+
+PersonID int NOT NULL AUTO-INCREMENT
+
+
+
+- Cú pháp trên áp dụng cho SQLite, MySQL. Còn đối với SQL Server bạn tạo khóa chính với cú pháp như sau: tại cột cần thiết lập khóa chính cho thêm vào PRIMARY KEY
+
+CREATE TABLE Persons
+
+( 
+
+   PersonID int PRIMARY KEY,
+
+   LastName varchar(255),
+
+   FirstName varchar(255),
+
+   Address varchar(255),
+
+   City varchar(255)
+
+);
+
+
+
+- Trong SQL Server nếu viết cột PersonID là: PersonID int NOT NULL PRIMARY KEY
+
+=> Cột đó là khóa chính và không được phép để NULL.
+
+
+
+- Trong SQL Server nếu viết cột PersonID là: PersonID int IDENTITY(1,1) PRIMARY KEY
+
+=> Cột đó tự động gán giá trị tăng dần.
+
+
+
+LƯU Ý: Nếu bảng Persons đã có trong database! Bạn có thể xóa nó bằng DROP để tạo lại (hoặc thay đổi cấu trúc bảng đang tồn tại để tránh mất dữ liệu với TABLE ALTER).
+
+DROP TABLE Persons
+
+==> Sau khi chạy lệnh trên, bảng được tạo và lúc này bạn có thể sử dụng INSERT INTO để chèn dữ liệu.
+
+
+
+BÀI 17: KIỂU DỮ LIỆU TRONG MYSQL
+
+
+
+
+
+Kiểu số nguyên
+
+
+
+Kiểu số thực
+
+
+
+Kiểu số thực dấu chấm cố định DECIMAL
+
+
+
+Kiểu dữ liệu ngày tháng DATETIME
+
+
+
+Kiểu dữ liệu chuỗi ký tự
+
+
+
+- Cho biết loại dữ liệu mà cột lưu trữ, từ đó có thể truy vấn, tính toán theo giá trị của dữ liệu. MySQL có các kiểu dữ liệu sau:
+
+
+
+
+
+https://xuanthulab.net/kieu-du-lieu-trong-mysql.html (Trong link này!)
+
+
+
+BÀI 18: KIỂU DỮ LIỆU TRONG SQL SERVER
+
+
+
+
+
+Kiểu dữ liệu số(chính xác)
+
+
+
+Kiểu số thực(gần đúng)
+
+
+
+Kiểu ngày tháng
+
+
+
+Kiểu chuỗi ký tự
+
+
+
+Kiểu chuỗi ký tự unicode
+
+
+
+Kiểu chuỗi nhị phân binary
+
+
+
+Một số kiểu khác
+
+https://xuanthulab.net/kieu-du-lieu-trong-sql-server.html#google_vignette (Trong link này!)
+
+
+
+BÀI 19: RÀNG BUỘC CONSTRAINT TRONG SQL
+
+- Sử dụng các ràng buộc như NOT NULL, UNIQUE, CHECK, PRIMARY KEY, AUTO-INCREMENT trong SQL khi tạo bảng.
+
+
+
+
+
+NOT NULL - đảm bảo dữ liệu cột luôn khác NULL
+
+
+
+UNIQUE - không cho phép dữ liệu cột này giống nhau ở các hàng khác nhau
+
+
+
+PRIMARY KEY - dữ liệu trong nó là sự kết hợp giữa NOT NULL và UNIQUE, ràng buộc này giúp tạo chỉ mục (index) để tìm kiếm trong bảng nhanh hơn
+
+
+
+CHECK - ràng buộc này đảm bảo dữ liệu đã được kiểm tra theo một điều kiện bạn đặt ra khi chèn dữ liệu 
+
+
+
+DEFAULT - ràng buộc thiết lập giá trị mặc định cho cột, nếu chèn hàng mà không truyền giá trị cho cột này nó tự nhận giá trị mặc định
+
+
+
+INDEX - ràng buộc tạo chỉ mục cho bảng, mục đích để truy vấn dữ liệu nhanh hơn
+
+
+
+Ví dụ: sử dụng các ràng buộc(constraint), trên CSDL SQLite
+
+CREATE TABLE khachhangmoi
+
+(
+
+    ID  INTEGER   PRIMARY KEY AUTOINCREMENT,
+
+    Hoten  VARCHAR (255)  NOT NULL,
+
+    Tuoi     INT,
+
+    CMD    VARCHAR (12)    NOT NULL,
+
+    Tinhthanh   VARCHAR (255)  DEFAULT 'HCM',
+
+     CHECK (Tuoi >= 18),
+
+     UNIQUE (CMD)
+
+)
+
+#Giải thích:
+
+
+
+
+
+ID kiểu dữ liệu số nguyên (INTERGER), là khóa chính (do ràng buộc PRIMARY KEY) giá trị tự động tăng khi chèn cột (thêm 1) do dùng AUTOINCREMENT.
+
+
+
+HoTen kiểu varchar, và không chấp nhận chứa NULL do ràng buộc NOT NULL
+
+
+
+Tuoi kiểu số nguyên, mỗi khi cập nhật, chèn cột sẽ kiểm tra đảm bảo giá trị >= 18 do ràng buộc CHECK (Tuoi >=18)
+
+
+
+CMD số chứng minh thư, kiểu varchar(12), nó không chấp nhận NULL (do dang buộc NOT NULL), khi chèn dữ liệu nếu không truyền giá trị cho cột này nó tự nhận giá trị mặc định là 'HANOI' do ràng buộc DEFAULT 'HANOI'
+
+
+
+Ví dụ: sử dụng các ràng buộc(constraint), trên MySQL
+
+AUTO_INCREMENT được sử dụng thay cho AUTOINCREMENT
+
+CREATE TABLE khachhang
+
+( 
+
+   ID INT PRIMARY KEY AUTO_INCREMENT,
+
+   HoTen VARCHAR(255) NOT NULL,
+
+   Tuoi INT, 
+
+   CMD VARCHAR(12) NOT NULL,
+
+   Tinhthanh VARCHAR(255) DEFAULT 'HCM',
+
+   CHECK (Tuoi >=18),
+
+   UNIQUE (CMD)
+
+)
+
+
+
+BÀI 20: THAY ĐỔI CẤU TRÚC BẢNG VỚI ALTER TABLE TRONG SQL
+
++) Chỉnh sửa bảng với ALTER TABLE
+
+- Cho phép bạn thay đổi cấu trúc bảng đang có bằng cách thêm cột mới, xóa cột, chỉnh sửa thông tin các cột(tên cột, thay đổi dữ liệu cột SQL)
+
+- ALTER TABLE dễ dàng áp dụng cho nhiều hệ quản trị CSDL: MySQL, SQL Server,...
+
+
+
+Ví dụ: tạo một bảng có tên Persons, trong bảng có các cột như: PersonID (là khóa chính primary key), LastName, FirstName, Address, City.
+
+CREATE TABLE Persons
+
+( 
+
+   PersonID int, 
+
+   LastName varchar(255),
+
+   FirstName varchar(255),
+
+   Address varchar(255),
+
+   City varchar(255),
+
+   Primary Key(PersonID)
+
+);
+
+
+
++) Thêm một cột vào bảng ADD COLUMN
+
+Cú pháp: 
+
+ALTER TABLE table_name
+
+ADD COLUMN column_name kiểu_dữ_liệu_cột
+
+
+
+Ví dụ: Thêm cột mới có tên DateOfBirth vào bảng Persons với kiểu dữ liệu là year (tùy thuộc vào CSDL bạn có thể chọn kiểu khác như int trong SQL Server).
+
+ALTER TABLE Persons
+
+ADD COLUMN DateOfBirth year
+
+
+
++) Xóa đi một cột trong bảng DROP COLUMN
+
+Cú pháp:
+ALTER TABLE table_name
+
+DROP COLUMN column_name
+
+
+
+Ví dụ: Xóa đi cột có tên DateOfBirth của bảng Persons
+
+Alter Table Persons
+
+Drop Column DateofBirth
+
+
+
++) Đổi kiểu dữ liệu một cột
+
+- Đổi kiểu dữ liệu cột MySQL
+
+ALTER TABLE table_name
+
+MODIFY COLUMN column_name datatype
+
+- Đổi kiểu dữ liệu cột SQL Server / Access
+
+ALTER TABLE table_name
+
+ALTER COLUMN column_name datatype
+
++) Đổi tên một cột
+
+- Đổi tên cột trong MySQL
+
+ALTER TABLE 
+
+    tablename
+
+CHANGE
+
+    oldcolumn
+
+    newcolumn datatype
+
+- Đổi tên cột trong SQL Server
+
+
+
+
+
+Trong SQL Server bạn phải thực hiện truy vấn chạy thủ tục sp_rename
+
+Cú pháp:
+EXEC sp_rename 'tên-bảng.tên-cột-cũ, 'tên-cột-mới', 'COLUMN' ;
+
+- Đổi tên cột trong SQLite
+
+
+
+
+
+Tạo ra bảng mới, cấu trúc như bảng cũ nhưng thêm cột mới, sau đó insert toàn bộ dữ liệu bảng cũ vào bảng mới, xóa đi bảng cũ, đổi tên bảng mới trở lại tên bảng cũ.
+
+Ví dụ: có bảng team đã có dữ liệu với cấu trúc được tạo ra như sau
+
+CREATE TABLE team(Name TEXT, Coach TEXT, City TEXT)
+
+
+
+#Muốn đổi cột City thành tên Location, trước tiên đổi tên bảng thành
+
+team_orig để lưu dữ liệu
+
+ALTER TABLE team RENAME TO team_orig
+
+#Sau đó tạo bảng team mới với cấu trúc có tên cột mới
+
+CREATE TABLE team(Name TEXT, Coach TEXT, Location TEXT)
+
+#Insert toàn bộ dữ liệu từ bảng team_orig sang team
+
+INSERT INTO team(Name, Coach, Location) SELECT Name, Coach, City FROM team_orig
+
+#Cuối cùng xóa đi bảng team_orig
+
+DROP TABLE team_orig
+
+
+
+BÀI 21: MỆNH ĐỀ DROP TABLE XÓA BẢNG KHỎI DB SQL
+
+- DROP TABLE sẽ xóa toàn bộ cấu trúc bảng(định nghĩa bảng), các dữ liệu, các ràng buộc, các chỉ mục, ... của bảng ra khỏi CSDL.
+
+LƯU Ý: DROP TABLE khác với xóa dòng dữ liệu bảng với mệnh đề DELETE FROM.
+
+Cú pháp:  DROP TABLE table_name;
+
+
+
+Ví dụ: tạo thử một bảng tên là Persons, sau đó xóa bảng đó đi.
+
+CREATE TABLE Persons
+
+( 
+
+  PersonID int,
+
+  LastName varchar(255),
+
+  FirstName varchar(255),
+
+  Address varchar(255),
+
+  City varchar(255)
+
+);
+
+# Tạo xong có thể kiểm tra lại bảng
+
+#Có thể xóa bảng đó đi bằng cách:
+
+DROP TABLE Persons
+
+
+
+BÀI 22: GIÁ TRỊ NULL TRONG SQL
+
+- Có 2 toán tử: IS NULL và IS NOT NULL
+
+Cú pháp IS NULL: 
+
+SELECT column_names
+
+FROM table_name
+
+WHERE column_name IS NULL;
+
+Ví dụ: 
+
+Select CustomerName, ContactName, Address
+
+From Customers
+
+Where Address is null;
+
+MẸO: Luôn sử dụng IS NULL để tìm các giá trị NULL.
+
+
+
+Cú pháp IS NOT NULL: 
+
+SELECT column_names
+
+FROM table_name
+
+WHERE column_name IS NOT NULL
+
+Ví dụ:
+Select CustomerName, ContactName, Address
+
+From Customers
+
+Where ContactName is not null;
+
+
+
+
+
+
+
+______________________End_____________________
+
+
+
